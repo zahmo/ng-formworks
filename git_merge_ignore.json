@@ -21,6 +21,9 @@
         "demo/environments/environment.ts",
         "demo/environments/environment.prod.ts",
         "projects/ng-formworks-material/src/lib/material-design-themes.scss",
-        "demo/styles.scss"
+        "demo/styles.scss",
+		"demo/.gitattributes",
+		"demo/app/.gitattributes",
+		"demo/app/demo.module.ts"
     ]
 }
