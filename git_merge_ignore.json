@@ -19,11 +19,15 @@
         "projects/ng-formworks-material/package.json",
         "projects/ng-formworks-material/ng-package.json",
         "demo/environments/environment.ts",
+<<<<<<< HEAD
         "demo/environments/environment.prod.ts",
         "projects/ng-formworks-material/src/lib/material-design-themes.scss",
         "demo/styles.scss",
 		"demo/.gitattributes",
 		"demo/app/.gitattributes",
 		"demo/app/demo.module.ts"
+=======
+        "demo/environments/environment.prod.ts"
+>>>>>>> origin/v18.x.x
     ]
 }

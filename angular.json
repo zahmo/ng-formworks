@@ -11,12 +11,15 @@
             "schematics": {},
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:browser",
+                    "builder": "@angular-devkit/build-angular:application",
                     "options": {
-                        "outputPath": "dist/demo",
+                        "outputPath": {
+                            "base": "dist/demo"
+                        },
                         "index": "demo/index.html",
-                        "main": "demo/main.ts",
-                        "polyfills": "demo/polyfills.ts",
+                        "polyfills": [
+                            "demo/polyfills.ts"
+                        ],
                         "tsConfig": "demo/tsconfig.app.json",
                         "assets": [
                             "demo/favicon.ico",
@@ -26,12 +29,11 @@
                             "demo/styles.scss"
                         ],
                         "scripts": [],
-                        "vendorChunk": true,
                         "extractLicenses": false,
-                        "buildOptimizer": false,
                         "sourceMap": true,
                         "optimization": false,
-                        "namedChunks": true
+                        "namedChunks": true,
+                        "browser": "demo/main.ts"
                     },
                     "configurations": {
                         "production": {
@@ -47,9 +49,7 @@
                             "outputHashing": "all",
                             "sourceMap": false,
                             "namedChunks": false,
-                            "extractLicenses": true,
-                            "vendorChunk": false,
-                            "buildOptimizer": true
+                            "extractLicenses": true
                         }
                     },
                     "defaultConfiguration": ""
@@ -245,7 +245,9 @@
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
+                        "main": "projects/ng-formworks-daisyui/src/test.ts",
                         "tsConfig": "projects/ng-formworks-daisyui/tsconfig.spec.json",
+                        "karmaConfig": "projects/ng-formworks-daisyui/karma.conf.js",
                         "polyfills": [
                             "zone.js",
                             "zone.js/testing"
@@ -278,7 +280,9 @@
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
+                        "main": "projects/ng-formworks-cssframework/src/test.ts",
                         "tsConfig": "projects/ng-formworks-cssframework/tsconfig.spec.json",
+                        "karmaConfig": "projects/ng-formworks-cssframework/karma.conf.js",
                         "polyfills": [
                             "zone.js",
                             "zone.js/testing"
@@ -311,7 +315,9 @@
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
+                        "main": "projects/ng-formworks-bootstrap5/src/test.ts",
                         "tsConfig": "projects/ng-formworks-bootstrap5/tsconfig.spec.json",
+                        "karmaConfig": "projects/ng-formworks-bootstrap5/karma.conf.js",
                         "polyfills": [
                             "zone.js",
                             "zone.js/testing"
@@ -323,7 +329,29 @@
     },
     "schematics": {
         "@schematics/angular:component": {
-            "style": "scss"
+            "style": "scss",
+            "type": "component"
+        },
+        "@schematics/angular:directive": {
+          "type": "directive"
+        },
+        "@schematics/angular:service": {
+          "type": "service"
+        },
+        "@schematics/angular:guard": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+          "typeSeparator": "."
         }
     }
 }
