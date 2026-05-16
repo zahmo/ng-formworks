@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { JsonSchemaFormService } from '@ng-formworks/core';
-import { memoize } from 'lodash';
+import { memoize } from 'lodash-es';
 
 @Component({
   // tslint:disable-next-line:component-selector
