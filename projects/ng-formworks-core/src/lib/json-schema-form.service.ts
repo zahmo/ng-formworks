@@ -924,12 +924,24 @@ this.ajv.addFormat("duration", {
       const formValue=JsonPointer.has(this.formValues,dataPointer)?
       JsonPointer.get(this.formValues,dataPointer):undefined;
       const schemaDefault=ctx.options?.default;
+      //const oneOfControlKeyPath=layoutNode?.oneOfPointer && path2ControlKey(layoutNode?.oneOfPointer);
+  
       //if initial formValues was supplied and controlValue matches formValue then likely
       //control was initially created with the formValue then set value to data value
       
       //if no formValues was supplied and controlValue matches schemaDefault then likely
       //control was initially created with the default then set value to data value
-      const value=this.formValues && isEqual(formValue,controlValue)?dataValue
+      //changed to fix initial data set for example in ng-jsf-oneof sample for
+      //data 
+      //{
+      //  "name": "Bob",
+      //  "age": 23
+      //}
+      //then dataValue after the validate is run will be {name:"Bob"}
+      //as the age in the one of part will be lost
+      //TODO-test if both form values and controlValue are equal we use controlValue instead of dataValue
+      const value=
+      this.formValues && isEqual(formValue,controlValue)?controlValue
       :!this.formValues && isEqual(schemaDefault,controlValue)?dataValue
       :schemaDefault;
       ctx.formControl?.patchValue(value)
