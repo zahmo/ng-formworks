@@ -304,23 +304,34 @@ export class JsonValidators {
    * // {boolean = false} wholeString - match whole value string?
    * // {IValidatorFn}
    */
-  static pattern(pattern: string|RegExp, wholeString = false): IValidatorFn {
+  //changed to address
+  //https://github.com/zahmo/ng-formworks/issues/96
+  static pattern(pattern: string | RegExp, wholeString = false): IValidatorFn {
     if (!hasValue(pattern)) { return JsonValidators.nullValidator; }
-    return (control: AbstractControl, invert = false): ValidationErrors|null => {
+  
+    return (control: AbstractControl, invert = false): ValidationErrors | null => {
       if (isEmpty(control.value)) { return null; }
+  
       let regex: RegExp;
       let requiredPattern: string;
+  
       if (typeof pattern === 'string') {
-        requiredPattern = (wholeString) ? `^${pattern}$` : pattern;
-        regex = new RegExp(requiredPattern);
+        requiredPattern = wholeString ? `^${pattern}$` : pattern;
+        regex = new RegExp(requiredPattern, 'u');
       } else {
-        requiredPattern = pattern.toString();
-        regex = pattern;
+        // Add 'u' unless 'u' or 'v' (unicodeSets) is already present
+        const flags = /[uv]/.test(pattern.flags) ? pattern.flags : `${pattern.flags}u`;
+        const source = wholeString ? `^(?:${pattern.source})$` : pattern.source;
+        regex = new RegExp(source, flags);
+        requiredPattern = regex.toString();
       }
+  
       const currentValue: string = control.value;
       const isValid = isString(currentValue) ? regex.test(currentValue) : false;
-      return xor(isValid, invert) ?
-        null : { 'pattern': { requiredPattern, currentValue } };
+  
+      return xor(isValid, invert)
+        ? null
+        : { pattern: { requiredPattern, currentValue } };
     };
   }
 
