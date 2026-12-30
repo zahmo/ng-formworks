@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, OnDestroy, OnInit, SimpleChanges, inject, input, signal } from '@angular/core';
 import { JsonSchemaFormService } from '@ng-formworks/core';
 import { Subscription } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
     <div
       [class]="options?.labelHtmlClass || ''">
       @for (item of layoutNode()?.items; track item; let i = $index) {
+       @if (showAddTab || item.type !== '$ref') {
         <a
         [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
           (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
@@ -26,12 +27,30 @@ import { Subscription } from 'rxjs';
               (change)="select(i)"
               />
           }
-          @if (showAddTab || item.type !== '$ref') {
+         
             <span
         [class]="(selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
         (' ' + options?.style?.unselected))">{{setTabTitle(item, i)}}</span>
-          }
+          
         </a>
+        }
+        <!-- show add tab as disabled if max items reached -->  
+        @if (!showAddTab && item.type == '$ref') {
+          <a
+          [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
+            (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
+            (' ' + options?.style?.unselected))"
+            > 
+            <span
+            [class]="(selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
+            (' ' + options?.style?.unselected))">         
+              <button  disabled>
+                {{setTabTitle(item, i)}}
+              </button>
+            </span>      
+
+          </a>
+        }
       }
     
     </div>
@@ -74,7 +93,7 @@ import { Subscription } from 'rxjs';
        `],
     standalone: false
 })
-export class DaisyUITabsComponent implements OnInit,OnDestroy {
+export class DaisyUITabsComponent implements OnInit,OnDestroy,OnChanges {
   private jsf = inject(JsonSchemaFormService);
   private cdr = inject(ChangeDetectorRef);
   options: any;
@@ -101,9 +120,24 @@ export class DaisyUITabsComponent implements OnInit,OnDestroy {
   })
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    //check added to fix selected tab not jumping to add Tab
+    //when tab is removed
+    //console.log(`itemCount:${this.itemCount} lnnumItems:${this.layoutNode().items.length}`);
+    if(this.itemCount == this.layoutNode().items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode().items.length-1?
+      Math.max(0,this.selectedItem-1):this.selectedItem;
+    }
+    this.updateControl();
+    //this.itemCount = this.layoutNode().items.length - 1;
+  }
+
   select(index) {
     const layoutNode = this.layoutNode();
-    if (layoutNode.items[index].type === '$ref') {
+    this.itemCount = this.layoutNode().items.length - 1;
+    const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
+    if (layoutNode.items[index].type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000)) {
       this.itemCount = layoutNode.items.length;
       this.jsf.addItem({
         layoutNode: signal(layoutNode.items[index]),
@@ -116,12 +150,10 @@ export class DaisyUITabsComponent implements OnInit,OnDestroy {
   }
 
   updateControl() {
+    this.itemCount = this.layoutNode().items.length - 1;
     const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
-    if (lastItem.type === '$ref' &&
-      this.itemCount >= (lastItem.options.maxItems || 1000)
-    ) {
-      this.showAddTab = false;
-    }
+    this.showAddTab = lastItem.type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000);
   }
 
   setTabTitle(item: any, index: number): string {
