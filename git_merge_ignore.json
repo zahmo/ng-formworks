@@ -13,7 +13,7 @@
         "projects/ng-formworks-core/package.json",
         "projects/ng-formworks-core/ng-package.json",
         "projects/ng-formworks-cssframework/package.json",
-        "projects/ng-formworks-cssframeworkng-package.json",
+        "projects/ng-formworks-cssframework/ng-package.json",
         "projects/ng-formworks-daisyui/package.json",
         "projects/ng-formworks-daisyui/ng-package.json",
         "projects/ng-formworks-material/package.json",
