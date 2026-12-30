@@ -13,14 +13,16 @@ import { memoize } from 'lodash-es';
       @for (item of layoutNode()?.items; track item; let i = $index) {
         <a mat-tab-link
           [active]="selectedItem === i"
-          (click)="select(i)">
+          (click)="select(i)"
+          [disabled]="!showAddTab && item.type == '$ref'"
+          >
           <!--
           <input
             type="radio"
             name="tabSelection"
             [(ngModel)]="selectedItem"
             [value]="i"
-            (change)="select(i)" class="mat-mdc-radio-button" />
+            (change)="select(i)" class="mat-mdc-radio-button"/>
             {{ setTabTitle(item, i) }}
             -->
             @if (options?.tabMode=='oneOfMode') {
@@ -30,10 +32,8 @@ import { memoize } from 'lodash-es';
                 >
               </mat-radio-button>
             }
-            @if (showAddTab || item.type !== '$ref') {
               <span
               [innerHTML]="setTabTitle(item, i)"></span>
-            }
           </a>
         }
     
@@ -65,14 +65,18 @@ import { memoize } from 'lodash-es';
                 [layoutIndex]="(layoutIndex() || []).concat(i)"
               [layoutNode]="layoutItem"></select-framework-widget>
             -->
-             
+            <!--hide the add item button -->
+              @if (layoutItem.type != '$ref') {
+                
+              
+            
             <select-framework-widget
                [class]="(options?.fieldHtmlClass || '') + ' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')"
               [dataIndex]="getSelectFrameworkInputs(layoutItem,i).dataIndex"
               [layoutIndex]="getSelectFrameworkInputs(layoutItem,i).layoutIndex"
               [layoutNode]="layoutItem">
             </select-framework-widget> 
-             
+             } 
             }
           </div>
         }
@@ -106,14 +110,25 @@ export class MaterialTabsComponent implements OnInit,OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    //check added to fix selected tab not jumping to add Tab
+    //when tab is removed
+    if(this.itemCount == this.layoutNode().items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode().items.length-1?
+      Math.max(0,this.selectedItem-1):this.selectedItem;
+    }
     if (changes['layout'] || changes['dataIndex'] || changes['layoutIndex']) {
       this._getSelectFrameworkInputsMemoized.cache.clear();
 
     }
+    this.updateControl();
+    //this.itemCount = this.layoutNode().items.length - 1;
   }
   select(index) {
     const layoutNode = this.layoutNode();
-    if (layoutNode.items[index].type === '$ref') {
+    this.itemCount = this.layoutNode().items.length - 1;
+    const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
+    if (layoutNode.items[index].type === '$ref'  &&
+      this.itemCount < (lastItem.options.maxItems || 1000)) {
       this.jsf.addItem({
         layoutNode: signal(layoutNode.items[index]),
         layoutIndex: signal(this.layoutIndex().concat(index)),
