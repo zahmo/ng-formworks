@@ -924,12 +924,24 @@ this.ajv.addFormat("duration", {
       const formValue=JsonPointer.has(this.formValues,dataPointer)?
       JsonPointer.get(this.formValues,dataPointer):undefined;
       const schemaDefault=ctx.options?.default;
+      //const oneOfControlKeyPath=layoutNode?.oneOfPointer && path2ControlKey(layoutNode?.oneOfPointer);
+  
       //if initial formValues was supplied and controlValue matches formValue then likely
       //control was initially created with the formValue then set value to data value
       
       //if no formValues was supplied and controlValue matches schemaDefault then likely
       //control was initially created with the default then set value to data value
-      const value=this.formValues && isEqual(formValue,controlValue)?dataValue
+      //changed to fix initial data set for example in ng-jsf-oneof sample for
+      //data 
+      //{
+      //  "name": "Bob",
+      //  "age": 23
+      //}
+      //then dataValue after the validate is run will be {name:"Bob"}
+      //as the age in the one of part will be lost
+      //TODO-test if both form values and controlValue are equal we use controlValue instead of dataValue
+      const value=
+      this.formValues && isEqual(formValue,controlValue)?controlValue
       :!this.formValues && isEqual(schemaDefault,controlValue)?dataValue
       :schemaDefault;
       ctx.formControl?.patchValue(value)
@@ -1254,7 +1266,7 @@ this.ajv.addFormat("duration", {
       const layoutArray = this.getLayoutArray(ctx);
       layoutArray.splice(newIndex, 0, layoutArray.splice(oldIndex, 1)[0]);
     }
-
+    this.updateData();
     return true;
   }
 
@@ -1282,6 +1294,7 @@ this.ajv.addFormat("duration", {
     }
 
     // Remove layoutNode from layout
+    this.updateData();
     JsonPointer.remove(this.layout, this.getLayoutPointer(ctx));
     return true;
   }
@@ -1349,6 +1362,17 @@ this.ajv.addFormat("duration", {
         })
       }
 
+    }
+
+    //taken from https://github.com/homebridge/homebridge-config-ui-x/blob/efc61f9abd9916152cb55be95049cff26638c504/ui/patches/%40ng-formworks%2Bcore%2B21.7.0.patch#L55
+    //to help resolve https://github.com/zahmo/ng-formworks/issues/93
+    //called in removeItem and moveItem
+    updateData(){
+        // Synchronously update this.data so that condition evaluations
+        // during the next change detection cycle use consistent data.
+        // Without this, the debounced valueChanges leaves this.data stale,
+        // causing conditions that reference array indices to see wrong items.
+        this.data = formatFormData(this.formGroup.getRawValue(), this.dataMap, this.dataRecursiveRefMap, this.arrayMap, this.formOptions.returnEmptyFields);
     }
 
     
