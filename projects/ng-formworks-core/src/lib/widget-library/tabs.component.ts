@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, OnDestroy, OnInit, SimpleChanges, inject, input, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { JsonSchemaFormService } from '../json-schema-form.service';
 
@@ -33,6 +33,12 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
               {{setTabTitle(item, i)}}
             </a>
           }
+         <!-- show add tab as disabled if max items reached -->   
+         @if (!showAddTab && item.type == '$ref') {
+         <button class="nav-link"  type="button" role="tab" disabled>
+           {{setTabTitle(item, i)}}
+         </button>
+          }
         </li>
       }
     </ul>
@@ -57,6 +63,8 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
           }
         }
         @if (options?.tabMode !='oneOfMode') {
+         <!--hide the add item button -->
+        @if (layoutItem.type != '$ref') {
           <select-framework-widget
           [class]="(options?.fieldHtmlClass || '') +
             ' ' + (options?.activeClass || '') +
@@ -65,6 +73,7 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
             [layoutIndex]="(layoutIndex() || []).concat(i)"
           [layoutNode]="layoutItem"></select-framework-widget>
         }
+      }
       </div>
     }`,
     styles: [` a { cursor: pointer; } 
@@ -72,7 +81,7 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
       `],
     standalone: false
 })
-export class TabsComponent implements OnInit,OnDestroy {
+export class TabsComponent implements OnInit,OnDestroy,OnChanges {
   private jsf = inject(JsonSchemaFormService);
   private cdr = inject(ChangeDetectorRef);
   options: any;
@@ -99,9 +108,24 @@ export class TabsComponent implements OnInit,OnDestroy {
     })
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    //check added to fix selected tab not jumping to add Tab
+    //when tab is removed
+    //console.log(`itemCount:${this.itemCount} lnnumItems:${this.layoutNode().items.length}`);
+    if(this.itemCount == this.layoutNode().items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode().items.length-1?
+      Math.max(0,this.selectedItem-1):this.selectedItem;
+    }
+    this.updateControl();
+    //this.itemCount = this.layoutNode().items.length - 1;
+  }
+
   select(index) {
     const layoutNode = this.layoutNode();
-    if (layoutNode.items[index].type === '$ref') {
+    this.itemCount = this.layoutNode().items.length - 1;
+    const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
+    if (layoutNode.items[index].type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000)) {
       this.itemCount = layoutNode.items.length;
       this.jsf.addItem({
         layoutNode: signal(layoutNode.items[index]),
@@ -114,12 +138,10 @@ export class TabsComponent implements OnInit,OnDestroy {
   }
 
   updateControl() {
+    this.itemCount = this.layoutNode().items.length - 1;
     const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
-    if (lastItem.type === '$ref' &&
-      this.itemCount >= (lastItem.options.maxItems || 1000)
-    ) {
-      this.showAddTab = false;
-    }
+    this.showAddTab = lastItem.type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000);
   }
 
   setTabTitle(item: any, index: number): string {
