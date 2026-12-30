@@ -12,26 +12,25 @@ import { memoize } from 'lodash-es';
       
         <a mat-tab-link *ngFor="let item of layoutNode?.items; let i = index"
           [active]="selectedItem === i"
-          (click)="select(i)">
-          
-
-         <!--   
+          (click)="select(i)"
+		  [disabled]="!showAddTab && item.type == '$ref'"
+		  >
+          <!--   
           <input 
-      type="radio" 
-      name="tabSelection" 
-      [(ngModel)]="selectedItem" 
-      [value]="i" 
-      (change)="select(i)" class="mat-mdc-radio-button" />
-
-    {{ setTabTitle(item, i) }}
-     -->
+			  type="radio" 
+			  name="tabSelection" 
+			  [(ngModel)]="selectedItem" 
+			  [value]="i" 
+			  (change)="select(i)" class="mat-mdc-radio-button" />
+			  {{ setTabTitle(item, i) }}
+			-->
         <mat-radio-button *ngIf="options?.tabMode=='oneOfMode'"
           [checked]="selectedItem === i" 
           [value]="i"
           >
         </mat-radio-button>
 
-          <span *ngIf="showAddTab || item.type !== '$ref'"
+          <span
             [innerHTML]="setTabTitle(item, i)"></span>
                   
         </a>
@@ -54,12 +53,27 @@ import { memoize } from 'lodash-es';
                 [layoutNode]="layoutItem"></select-framework-widget>
              </ng-container>   
             <ng-container *ngIf="options?.tabMode !='oneOfMode'">
+			<!--
               <select-framework-widget
                 [class]="(options?.fieldHtmlClass || '') + ' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')"
                 [dataIndex]="layoutNode?.dataType === 'array' ? (dataIndex || []).concat(i) : dataIndex"
                 [layoutIndex]="(layoutIndex || []).concat(i)"
                 [layoutNode]="layoutItem"></select-framework-widget>
              </ng-container>   
+			--> 
+			<!--hide the add item button -->
+
+                
+              
+            
+            <select-framework-widget *ngIf="layoutItem.type != '$ref'"
+               [class]="(options?.fieldHtmlClass || '') + ' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')"
+              [dataIndex]="getSelectFrameworkInputs(layoutItem,i).dataIndex"
+              [layoutIndex]="getSelectFrameworkInputs(layoutItem,i).layoutIndex"
+              [layoutNode]="layoutItem">
+            </select-framework-widget> 
+             
+            
           </div>
         </mat-tab-nav-panel>
 
@@ -93,13 +107,25 @@ export class MaterialTabsComponent implements OnInit,OnChanges,OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    //check added to fix selected tab not jumping to add Tab
+    //when tab is removed
+    if(this.itemCount == this.layoutNode.items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode.items.length-1?
+      Math.max(0,this.selectedItem-1):this.selectedItem;
+    }
     if (changes['layout'] || changes['dataIndex'] || changes['layoutIndex']) {
       this._getSelectFrameworkInputsMemoized.cache.clear();
 
     }
+    this.updateControl();
+    //this.itemCount = this.layoutNode().items.length - 1;
   }
   select(index) {
-    if (this.layoutNode.items[index].type === '$ref') {
+    const layoutNode = this.layoutNode;
+    this.itemCount = this.layoutNode.items.length - 1;
+    const lastItem = this.layoutNode.items[this.layoutNode.items.length - 1];
+    if (layoutNode.items[index].type === '$ref'  &&
+      this.itemCount < (lastItem.options.maxItems || 1000)) {
       this.jsf.addItem({
         layoutNode: this.layoutNode.items[index],
         layoutIndex: this.layoutIndex.concat(index),

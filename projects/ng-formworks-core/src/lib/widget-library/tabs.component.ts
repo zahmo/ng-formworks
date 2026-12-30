@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { JsonSchemaFormService } from '../json-schema-form.service';
 
@@ -29,6 +29,12 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
           {{setTabTitle(item, i)}}
           </a>
           
+         <!-- show add tab as disabled if max items reached -->   
+         @if (!showAddTab && item.type == '$ref') {
+         <button class="nav-link"  type="button" role="tab" disabled>
+           {{setTabTitle(item, i)}}
+         </button>
+          }
       </li>
     </ul>
 
@@ -49,21 +55,22 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
           [layoutNode]="layoutItem"></select-framework-widget>
       </ng-container> 
       <ng-container *ngIf="options?.tabMode !='oneOfMode'">
-        <select-framework-widget 
+         <!--hide the add item button -->
+        <select-framework-widget *ngIf="layoutItem.type != '$ref'"
           [class]="(options?.fieldHtmlClass || '') +
             ' ' + (options?.activeClass || '') +
             ' ' + (options?.style?.selected || '')"
           [dataIndex]="layoutNode?.dataType === 'array' ? (dataIndex || []).concat(i) : dataIndex"
           [layoutIndex]="(layoutIndex || []).concat(i)"
-          [layoutNode]="layoutItem"></select-framework-widget>
-      </ng-container> 
+          [layoutNode]="layoutItem"></select-framework-widget> 
+    </ng-container> 
     </div>`,
     styles: [` a { cursor: pointer; } 
         .ngf-hidden{display:none}
       `],
     standalone: false
 })
-export class TabsComponent implements OnInit,OnDestroy {
+export class TabsComponent implements OnInit,OnDestroy,OnChanges {
   options: any;
   itemCount: number;
   selectedItem = 0;
@@ -93,9 +100,25 @@ export class TabsComponent implements OnInit,OnDestroy {
     })
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    //check added to fix selected tab not jumping to add Tab
+    //when tab is removed
+    //console.log(`itemCount:${this.itemCount} lnnumItems:${this.layoutNode().items.length}`);
+    if(this.itemCount == this.layoutNode().items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode().items.length-1?
+      Math.max(0,this.selectedItem-1):this.selectedItem;
+    }
+    this.updateControl();
+    //this.itemCount = this.layoutNode().items.length - 1;
+  }
+
   select(index) {
-    if (this.layoutNode.items[index].type === '$ref') {
-      this.itemCount = this.layoutNode.items.length;
+    const layoutNode = this.layoutNode();
+    this.itemCount = this.layoutNode().items.length - 1;
+    const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
+    if (layoutNode.items[index].type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000)) {
+      this.itemCount = layoutNode.items.length;
       this.jsf.addItem({
         layoutNode: this.layoutNode.items[index],
         layoutIndex: this.layoutIndex.concat(index),
@@ -107,12 +130,10 @@ export class TabsComponent implements OnInit,OnDestroy {
   }
 
   updateControl() {
+    this.itemCount = this.layoutNode().items.length - 1;
     const lastItem = this.layoutNode.items[this.layoutNode.items.length - 1];
-    if (lastItem.type === '$ref' &&
-      this.itemCount >= (lastItem.options.maxItems || 1000)
-    ) {
-      this.showAddTab = false;
-    }
+    this.showAddTab = lastItem.type === '$ref' &&
+      this.itemCount < (lastItem.options.maxItems || 1000);
   }
 
   setTabTitle(item: any, index: number): string {
