@@ -92,7 +92,8 @@ export class MaterialCheckboxComponent implements OnInit {
     this.jsf.initializeControl(this, !this.options.readonly);
     if (this.controlValue === null || this.controlValue === undefined) {
       this.controlValue = false;
-      this.jsf.updateValue(this, this.falseValue);
+      //commented out-to test fix for https://github.com/zahmo/ng-formworks/issues/38
+      //this.jsf.updateValue(this, this.falseValue);
     }
     if (this.layoutNode.type === 'slide-toggle' ||
       this.layoutNode.format === 'slide-toggle'
