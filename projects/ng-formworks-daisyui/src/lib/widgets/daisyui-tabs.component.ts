@@ -78,6 +78,8 @@ import { Subscription } from 'rxjs';
           }
         }
         @if (options?.tabMode != 'oneOfMode') {
+         <!--hide the add item button -->
+        @if (layoutItem.type != '$ref') {
           <select-framework-widget
           [class]="(options?.fieldHtmlClass || '') +
             ' ' + (options?.activeClass || '') +
@@ -86,6 +88,7 @@ import { Subscription } from 'rxjs';
             [layoutIndex]="(layoutIndex() || []).concat(i)"
           [layoutNode]="layoutItem"></select-framework-widget>
         }
+      }
       </div>
     }`,
     styles: [` a { cursor: pointer; }
