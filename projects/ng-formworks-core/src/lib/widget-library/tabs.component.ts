@@ -30,11 +30,9 @@ import { JsonSchemaFormService } from '../json-schema-form.service';
           </a>
           
          <!-- show add tab as disabled if max items reached -->   
-         @if (!showAddTab && item.type == '$ref') {
-         <button class="nav-link"  type="button" role="tab" disabled>
+         <button *ngIf="!showAddTab && item.type == '$ref'" class="nav-link"  type="button" role="tab" disabled>
            {{setTabTitle(item, i)}}
          </button>
-          }
       </li>
     </ul>
 
@@ -103,19 +101,19 @@ export class TabsComponent implements OnInit,OnDestroy,OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     //check added to fix selected tab not jumping to add Tab
     //when tab is removed
-    //console.log(`itemCount:${this.itemCount} lnnumItems:${this.layoutNode().items.length}`);
-    if(this.itemCount == this.layoutNode().items?.length){
-      this.selectedItem = this.selectedItem==this.layoutNode().items.length-1?
+    //console.log(`itemCount:${this.itemCount} lnnumItems:${this.layoutNode.items.length}`);
+    if(this.itemCount == this.layoutNode.items?.length){
+      this.selectedItem = this.selectedItem==this.layoutNode.items.length-1?
       Math.max(0,this.selectedItem-1):this.selectedItem;
     }
     this.updateControl();
-    //this.itemCount = this.layoutNode().items.length - 1;
+    //this.itemCount = this.layoutNode.items.length - 1;
   }
 
   select(index) {
-    const layoutNode = this.layoutNode();
-    this.itemCount = this.layoutNode().items.length - 1;
-    const lastItem = this.layoutNode().items[this.layoutNode().items.length - 1];
+    const layoutNode = this.layoutNode;
+    this.itemCount = this.layoutNode.items.length - 1;
+    const lastItem = this.layoutNode.items[this.layoutNode.items.length - 1];
     if (layoutNode.items[index].type === '$ref' &&
       this.itemCount < (lastItem.options.maxItems || 1000)) {
       this.itemCount = layoutNode.items.length;
@@ -130,7 +128,7 @@ export class TabsComponent implements OnInit,OnDestroy,OnChanges {
   }
 
   updateControl() {
-    this.itemCount = this.layoutNode().items.length - 1;
+    this.itemCount = this.layoutNode.items.length - 1;
     const lastItem = this.layoutNode.items[this.layoutNode.items.length - 1];
     this.showAddTab = lastItem.type === '$ref' &&
       this.itemCount < (lastItem.options.maxItems || 1000);

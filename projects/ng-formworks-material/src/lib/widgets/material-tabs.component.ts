@@ -59,8 +59,9 @@ import { memoize } from 'lodash-es';
                 [dataIndex]="layoutNode?.dataType === 'array' ? (dataIndex || []).concat(i) : dataIndex"
                 [layoutIndex]="(layoutIndex || []).concat(i)"
                 [layoutNode]="layoutItem"></select-framework-widget>
-             </ng-container>   
+              
 			--> 
+          
 			<!--hide the add item button -->
 
                 
@@ -72,7 +73,7 @@ import { memoize } from 'lodash-es';
               [layoutIndex]="getSelectFrameworkInputs(layoutItem,i).layoutIndex"
               [layoutNode]="layoutItem">
             </select-framework-widget> 
-             
+             </ng-container>  
             
           </div>
         </mat-tab-nav-panel>
@@ -147,7 +148,7 @@ export class MaterialTabsComponent implements OnInit,OnChanges,OnChanges {
     return this.jsf.setArrayItemTitle(this, item, index);
   }
     private _getSelectFrameworkInputsRaw = (layoutItem: any, i: number) => {
-      const dataIndexValue = this.layoutNode()?.dataType === 'array' ? (this.dataIndex || []).concat(i) : this.dataIndex
+      const dataIndexValue = this.layoutNode?.dataType === 'array' ? (this.dataIndex || []).concat(i) : this.dataIndex
       const layoutIndexValue = (this.layoutIndex || []).concat(i);
   
       return {

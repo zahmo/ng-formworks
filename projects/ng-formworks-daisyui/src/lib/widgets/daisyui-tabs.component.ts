@@ -8,42 +8,48 @@ import { Subscription } from 'rxjs';
     // tslint:disable-next-line:component-selector
     selector: 'daisyui-tabs-widget',
     template: `
-    <div
-      [class]="options?.labelHtmlClass || ''">
-      <a *ngFor="let item of layoutNode?.items; let i = index"
-        [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
-          (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
-          (' ' + options?.style?.unselected))"
-          (click)="select(i)"
-        >
-          <input type="radio" [value]="i" *ngIf="options?.tabMode=='oneOfMode'" 
-           name="tabSelection" 
-           [(ngModel)]="selectedItem"
-           [class]="(options?.widget_radioClass || '')"
-           [value]="i" 
-           (change)="select(i)"
-          />
-        <span 
-        [class]="(selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
-        (' ' + options?.style?.unselected))">{{setTabTitle(item, i)}}</span>
-          
-      </a>
-        <!-- show add tab as disabled if max items reached -->  
-          <a *ngIf="!showAddTab && item.type == '$ref'"
-          [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
-            (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
-            (' ' + options?.style?.unselected))"
-            > 
-            <span
-            [class]="(selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
-            (' ' + options?.style?.unselected))">         
-              <button  disabled>
-                {{setTabTitle(item, i)}}
-              </button>
-            </span>      
+<div [class]="options?.labelHtmlClass || ''">
+  <ng-container *ngFor="let item of layoutNode?.items; let i = index">
+    
+    <!-- Active / Normal Tab -->
+    <a *ngIf="showAddTab || item.type != '$ref'"
+      [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
+        (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
+        (' ' + options?.style?.unselected))"
+      (click)="select(i)">
+      
+      <input type="radio"
+        *ngIf="options?.tabMode=='oneOfMode'"
+        name="tabSelection"
+        [(ngModel)]="selectedItem"
+        [class]="options?.widget_radioClass || ''"
+        [value]="i"
+        (change)="select(i)" />
+        
+      <span
+        [class]="selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
+        (' ' + options?.style?.unselected)">
+        {{setTabTitle(item, i)}}
+      </span>
+    </a>
 
-          </a>
-    </div>
+    <!-- Show add tab as disabled if max items reached -->  
+    <a *ngIf="!showAddTab && item.type == '$ref'"
+      [class]="(options?.itemLabelHtmlClass || '') + (selectedItem === i ?
+        (' ' + (options?.activeClass || '') + ' ' + (options?.style?.selected || '')) :
+        (' ' + options?.style?.unselected))"> 
+      <span
+        [class]="selectedItem === i ? (' ' + options?.activeClass + ' ' + options?.style?.selected) :
+        (' ' + options?.style?.unselected)">         
+        <button disabled>
+          {{setTabTitle(item, i)}}
+        </button>
+      </span>      
+    </a>
+
+  </ng-container>
+</div>
+
 
     <!--
     <div class="tabs tabs-boxed">
@@ -65,7 +71,8 @@ import { Subscription } from 'rxjs';
           [layoutNode]="layoutItem"></select-framework-widget>
       </ng-container>
       <ng-container *ngIf="options?.tabMode != 'oneOfMode'">
-        <select-framework-widget 
+        <!--hide the add item button -->
+        <select-framework-widget *ngIf="layoutItem.type != '$ref'"
           [class]="(options?.fieldHtmlClass || '') +
             ' ' + (options?.activeClass || '') +
             ' ' + (options?.style?.selected || '')"
